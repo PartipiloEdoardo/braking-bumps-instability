@@ -61,9 +61,15 @@ Status time_derivative(const Status& s, const Parameters& p, double dx, int N) {
     double delta;
     
     for (int i = 0; i < N; i++){
-        
-        alpha = p.alpha0 * std::exp(p.etaAlpha * s.H[i]);
+        double Fnormal = 1.0 + s.H[i] - s.Z[i];
         delta = p.delta0 * std::exp(p.etaDelta * s.H[i]);
+        
+        alpha = 0.0;
+
+        // in linear regime this is always true
+        if (Fnormal > 0.0) {
+            alpha = p.alpha0 * std::exp(p.etaAlpha * s.H[i]);
+        };
 
         ds.H[i] = (delta) * ddH[i] - (alpha) * (1 + s.H[i] - s.Z[i]);
         ds.Z[i] = s.V[i];
@@ -137,13 +143,13 @@ int main () {
     Parameters p;
 
     p.Gamma = 0.10;
-    p.alpha0 = 0.006;
+    p.alpha0 = 0.005;
     p.delta0 = 0.01;
-    p.etaAlpha = 0.5;
-    p.etaDelta = 0.5;
-    p.k = 0.85;
+    p.etaAlpha = 0.0;
+    p.etaDelta = 0.0;
+    p.k = 0.90;
     p.N = 64;
-    p.A0 = 1e-4;
+    p.A0 = 0.2;
 
     double L = 2 * M_PI / p.k;
     double dx = L / p.N;
@@ -226,7 +232,7 @@ int main () {
     }
     outfile << "t,H_avg,A,ReSigma,c\n";
 
-    int interval = 500;
+    int interval = 5000;
     double dt_out = interval * dt;
     double A_prev = 0.0;
     double phi_prev = 0.0;
